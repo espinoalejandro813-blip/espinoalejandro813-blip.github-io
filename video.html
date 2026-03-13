@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Circuitos Eléctricos - Video</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+      color: #e0f7fa;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      background: #0f2027;
+    }
+
+    /* Canvas de fondo */
+    canvas {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    .description, .video-container, footer {
+      z-index: 1;
+      position: relative;
+    }
+
+    .description {
+      font-size: 1.3rem;
+      margin-bottom: 30px;
+      font-weight: 600;
+      color: #80deea;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+
+    .video-container {
+      background: #004d40;
+      padding: 15px;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0, 77, 64, 0.7);
+      max-width: 360px;
+      width: 100%;
+      transition: box-shadow 0.3s ease;
+    }
+    .video-container:hover {
+      box-shadow: 0 12px 30px rgba(0, 150, 136, 0.9);
+    }
+
+    video {
+      width: 100%;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0, 150, 136, 0.7);
+      background-color: #00251a;
+    }
+
+    footer {
+      margin-top: 40px;
+      font-size: 0.9rem;
+      color: #004d40;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="circuit"></canvas>
+  
+  <div class="description">
+    esto es lo que pasa cuando la resistencia es menor a los 5w
+  </div>
+  <div class="video-container">
+    <video src="WhatsApp%20Video%202026-03-12%20at%206.27.19%20PM.mp4" controls>
+      Tu navegador no soporta la etiqueta video.
+    </video>
+  </div>
+  <footer>© 2026 - Proyecto de Circuitos Eléctricos</footer>
+
+  <script>
+    const canvas = document.getElementById("circuit");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let mouse = { x: null, y: null };
+    window.addEventListener("mousemove", e => {
+      mouse.x = e.x;
+      mouse.y = e.y;
+    });
+
+    class Node {
+      constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.radius = 3;
+        this.color = "#00e5ff";
+        this.dx = (Math.random() - 0.5) * 0.5;
+        this.dy = (Math.random() - 0.5) * 0.5;
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.shadowColor = this.color;
+        ctx.shadowBlur = 15;
+        ctx.fill();
+        ctx.closePath();
+      }
+      update(nodes) {
+        this.x += this.dx;
+        this.y += this.dy;
+        if (this.x < 0 || this.x > canvas.width) this.dx *= -1;
+        if (this.y < 0 || this.y > canvas.height) this.dy *= -1;
+        this.draw();
+
+        // Conexiones
+        for (let other of nodes) {
+          const dist = Math.hypot(this.x - other.x, this.y - other.y);
+          if (dist < 120) {
+            ctx.beginPath();
+            ctx.moveTo(this.x, this.y);
+            ctx.lineTo(other.x, other.y);
+            ctx.strokeStyle = "rgba(0,229,255,0.2)";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.closePath();
+          }
+        }
+
+        // Interacción con el mouse
+        if (mouse.x && Math.hypot(this.x - mouse.x, this.y - mouse.y) < 150) {
+          ctx.beginPath();
+          ctx.moveTo(this.x, this.y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.strokeStyle = "rgba(255,235,59,0.6)";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.closePath();
+        }
+      }
+    }
+
+    let nodes = [];
+    for (let i = 0; i < 80; i++) {
+      nodes.push(new Node(Math.random() * canvas.width, Math.random() * canvas.height));
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      nodes.forEach(n => n.update(nodes));
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    window.addEventListener("resize", () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
